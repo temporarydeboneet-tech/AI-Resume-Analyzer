@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Analysis Report — AI Resume Analyzer{% endblock %}
+{% block content %}
+
+<div class="flex-between mb-24" style="flex-wrap:wrap; gap:12px;">
+  <div>
+    <h1 class="section-title">Resume Analysis Report</h1>
+    <p class="section-sub">📎 {{ analysis.original_filename }} &nbsp;·&nbsp; {{ analysis.created_at.strftime('%B %d, %Y at %H:%M') }}</p>
+  </div>
+  <div class="flex-gap">
+    <a href="{{ url_for('analysis.download_report', analysis_id=analysis.id) }}" class="btn btn-ghost">⬇ Download PDF</a>
+    <a href="{{ url_for('analysis.upload') }}" class="btn btn-primary">+ New Analysis</a>
+  </div>
+</div>
+
+<!-- Score overview -->
+<div class="grid grid-cols-2 mb-24">
+  <div class="card text-center">
+    <div class="score-ring-wrap" data-score="{{ analysis.ats_score }}">
+      <svg viewBox="0 0 120 120">
+        <circle class="score-ring-bg" cx="60" cy="60" r="50"></circle>
+        <circle class="score-ring-fill" cx="60" cy="60" r="50"></circle>
+      </svg>
+      <div class="score-ring-label">
+        <span class="num">0</span>
+        <span class="lbl">ATS Score</span>
+      </div>
+    </div>
+    <p class="text-muted mt-16" style="font-size:0.88rem;">How well this resume passes automated ATS screening</p>
+  </div>
+
+  <div class="card text-center">
+    <div class="score-ring-wrap" data-score="{{ analysis.overall_score }}">
+      <svg viewBox="0 0 120 120">
+        <circle class="score-ring-bg" cx="60" cy="60" r="50"></circle>
+        <circle class="score-ring-fill" cx="60" cy="60" r="50"></circle>
+      </svg>
+      <div class="score-ring-label">
+        <span class="num">0</span>
+        <span class="lbl">Overall Score</span>
+      </div>
+    </div>
+    <p class="text-muted mt-16" style="font-size:0.88rem;">Overall resume quality, structure, and impact</p>
+  </div>
+</div>
+
+<!-- Summary -->
+{% if analysis.summary %}
+<div class="card mb-24">
+  <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:10px;">📝 Summary</h2>
+  <p class="text-muted" style="line-height:1.6;">{{ analysis.summary }}</p>
+</div>
+{% endif %}
+
+<!-- Skills + Missing Keywords -->
+<div class="grid grid-cols-2 mb-24">
+  <div class="card">
+    <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:14px;">🧩 Detected Skills</h2>
+    {% if analysis.skills %}
+    <div class="tag-cloud">
+      {% for skill in analysis.skills %}
+        <span class="chip chip-accent">{{ skill }}</span>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-faint">No specific skills detected.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:14px;">🔑 Missing Keywords</h2>
+    {% if analysis.missing_keywords %}
+    <div class="tag-cloud">
+      {% for kw in analysis.missing_keywords %}
+        <span class="chip chip-danger">{{ kw }}</span>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-faint">No major missing keywords identified.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Strengths + Weaknesses -->
+<div class="grid grid-cols-2 mb-24">
+  <div class="card">
+    <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:14px;">💪 Strengths</h2>
+    <ul class="insight-list">
+      {% for item in analysis.strengths %}
+      <li class="insight-item strength"><span class="insight-icon">✓</span><span>{{ item }}</span></li>
+      {% else %}
+      <li class="text-faint" style="padding:8px 0;">None identified.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:14px;">⚠️ Weaknesses</h2>
+    <ul class="insight-list">
+      {% for item in analysis.weaknesses %}
+      <li class="insight-item weakness"><span class="insight-icon">✕</span><span>{{ item }}</span></li>
+      {% else %}
+      <li class="text-faint" style="padding:8px 0;">None identified.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<!-- Grammar Issues -->
+<div class="card mb-24">
+  <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:14px;">✏️ Grammar & Language Issues</h2>
+  <ul class="insight-list">
+    {% for item in analysis.grammar_issues %}
+    <li class="insight-item grammar"><span class="insight-icon">●</span><span>{{ item }}</span></li>
+    {% else %}
+    <li class="text-faint" style="padding:8px 0;">No significant grammar issues found. Nice work!</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<!-- Job Recommendations -->
+<div class="card mb-24">
+  <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:14px;">💼 Recommended Job Roles</h2>
+  {% if analysis.job_recommendations %}
+  <div class="tag-cloud">
+    {% for job in analysis.job_recommendations %}
+      <span class="chip chip-success">{{ job }}</span>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-faint">No job recommendations available.</p>
+  {% endif %}
+</div>
+
+<!-- Improvement Suggestions -->
+<div class="card mb-24">
+  <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:14px;">🚀 Improvement Suggestions</h2>
+  <ul class="insight-list">
+    {% for item in analysis.improvement_suggestions %}
+    <li class="insight-item suggestion"><span class="insight-icon">→</span><span>{{ item }}</span></li>
+    {% else %}
+    <li class="text-faint" style="padding:8px 0;">No suggestions available.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="flex-gap mb-24">
+  <a href="{{ url_for('analysis.download_report', analysis_id=analysis.id) }}" class="btn btn-primary">⬇ Download Full Report (PDF)</a>
+  <a href="{{ url_for('dashboard.history') }}" class="btn btn-ghost">← Back to History</a>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% endblock %}

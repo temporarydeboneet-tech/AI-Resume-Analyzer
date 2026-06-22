@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}History — AI Resume Analyzer{% endblock %}
+{% block content %}
+
+<div class="flex-between mb-24">
+  <div>
+    <h1 class="section-title">Analysis History</h1>
+    <p class="section-sub">All your past resume analyses in one place.</p>
+  </div>
+  <a href="{{ url_for('analysis.upload') }}" class="btn btn-primary">+ New Analysis</a>
+</div>
+
+<div class="card">
+  {% if pagination.items %}
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>Type</th>
+        <th>ATS Score</th>
+        <th>Overall Score</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in pagination.items %}
+      <tr>
+        <td class="file-cell">📎 {{ a.original_filename }}</td>
+        <td><span class="chip">{{ a.file_type.upper() }}</span></td>
+        <td><span class="score-pill {{ 'high' if a.ats_score >= 75 else ('mid' if a.ats_score >= 50 else 'low') }}">{{ a.ats_score }}/100</span></td>
+        <td><span class="score-pill {{ 'high' if a.overall_score >= 75 else ('mid' if a.overall_score >= 50 else 'low') }}">{{ a.overall_score }}/100</span></td>
+        <td class="text-muted">{{ a.created_at.strftime('%b %d, %Y %H:%M') }}</td>
+        <td class="flex-gap">
+          <a href="{{ url_for('analysis.report', analysis_id=a.id) }}" class="btn btn-ghost btn-sm">View</a>
+          <form method="POST" action="{{ url_for('analysis.delete_report', analysis_id=a.id) }}" onsubmit="return confirm('Delete this analysis? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if pagination.pages > 1 %}
+  <div class="pagination">
+    {% if pagination.has_prev %}
+      <a href="{{ url_for('dashboard.history', page=pagination.prev_num) }}">← Prev</a>
+    {% endif %}
+    {% for p in pagination.iter_pages() %}
+      {% if p %}
+        {% if p == pagination.page %}
+          <span class="current">{{ p }}</span>
+        {% else %}
+          <a href="{{ url_for('dashboard.history', page=p) }}">{{ p }}</a>
+        {% endif %}
+      {% else %}
+        <span>…</span>
+      {% endif %}
+    {% endfor %}
+    {% if pagination.has_next %}
+      <a href="{{ url_for('dashboard.history', page=pagination.next_num) }}">Next →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <p>No analyses yet. Upload your first resume to get started!</p>
+    <a href="{{ url_for('analysis.upload') }}" class="btn btn-primary mt-16">Analyze My Resume</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

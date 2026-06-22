@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Create Account — AI Resume Analyzer{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="card auth-card">
+    <div class="auth-logo"><span class="brand-icon">✦</span> Resume<span class="accent">AI</span></div>
+    <p class="auth-tagline">Create your account and get instant AI-powered resume feedback.</p>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.full_name.id }}">Full Name</label>
+        {{ form.full_name(class="form-control", placeholder="Jane Doe", autocomplete="name") }}
+        {% for error in form.full_name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.email.id }}">Email</label>
+        {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
+        {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.password.id }}">Password</label>
+        {{ form.password(class="form-control", placeholder="At least 8 characters", autocomplete="new-password") }}
+        {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        <div class="field-hint">Must be at least 8 characters with letters and numbers.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.confirm_password.id }}">Confirm Password</label>
+        {{ form.confirm_password(class="form-control", placeholder="Re-enter your password", autocomplete="new-password") }}
+        {% for error in form.confirm_password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <div class="auth-switch">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

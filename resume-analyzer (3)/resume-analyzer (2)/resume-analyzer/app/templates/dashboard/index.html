@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Resume Analyzer{% endblock %}
+{% block content %}
+
+<div class="flex-between mb-24">
+  <div>
+    <h1 class="section-title">Welcome back, {{ current_user.full_name.split(' ')[0] }} 👋</h1>
+    <p class="section-sub">Here's an overview of your resume analysis activity.</p>
+  </div>
+  <a href="{{ url_for('analysis.upload') }}" class="btn btn-primary">+ New Analysis</a>
+</div>
+
+<div class="grid grid-cols-3 mb-24">
+  <div class="card stat-card">
+    <div class="stat-icon">📄</div>
+    <div>
+      <div class="stat-value">{{ total_count }}</div>
+      <div class="stat-label">Total Resumes Analyzed</div>
+    </div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon">🎯</div>
+    <div>
+      <div class="stat-value">{{ avg_ats }}<span class="text-faint" style="font-size:1rem;">/100</span></div>
+      <div class="stat-label">Average ATS Score</div>
+    </div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon">⭐</div>
+    <div>
+      <div class="stat-value">{{ avg_overall }}<span class="text-faint" style="font-size:1rem;">/100</span></div>
+      <div class="stat-label">Average Overall Score</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="flex-between mb-16">
+    <h2 style="font-size:1.1rem; font-weight:700;">Recent Analyses</h2>
+    <a href="{{ url_for('dashboard.history') }}" class="text-muted" style="font-size:0.88rem; font-weight:600;">View all →</a>
+  </div>
+
+  {% if recent_analyses %}
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>ATS Score</th>
+        <th>Overall Score</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in recent_analyses %}
+      <tr>
+        <td class="file-cell">📎 {{ a.original_filename }}</td>
+        <td>
+          <span class="score-pill {{ 'high' if a.ats_score >= 75 else ('mid' if a.ats_score >= 50 else 'low') }}">{{ a.ats_score }}/100</span>
+        </td>
+        <td>
+          <span class="score-pill {{ 'high' if a.overall_score >= 75 else ('mid' if a.overall_score >= 50 else 'low') }}">{{ a.overall_score }}/100</span>
+        </td>
+        <td class="text-muted">{{ a.created_at.strftime('%b %d, %Y') }}</td>
+        <td><a href="{{ url_for('analysis.report', analysis_id=a.id) }}" class="btn btn-ghost btn-sm">View Report</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <p>No analyses yet. Upload your first resume to get started!</p>
+    <a href="{{ url_for('analysis.upload') }}" class="btn btn-primary mt-16">Analyze My Resume</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

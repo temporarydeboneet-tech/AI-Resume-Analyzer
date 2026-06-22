@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Analyze Resume — AI Resume Analyzer{% endblock %}
+{% block content %}
+
+<div class="mb-24">
+  <h1 class="section-title">Analyze Your Resume</h1>
+  <p class="section-sub">Upload a PDF or DOCX resume and let Gemini AI break it down for you.</p>
+</div>
+
+<div class="card" style="max-width:640px; margin:0 auto;">
+  <form id="uploadForm" method="POST" action="{{ url_for('analysis.upload') }}" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="dropzone" id="dropzone">
+      <div class="icon">📤</div>
+      <p style="font-weight:700; margin-bottom:6px;">Drag & drop your resume here</p>
+      <p class="text-muted" style="font-size:0.88rem;">or click to browse — PDF or DOCX, max 8MB</p>
+      <div class="file-chip" id="fileChip" style="display:none;">
+        <span>📄</span><span id="fileNameDisplay"></span>
+      </div>
+    </div>
+    <input type="file" id="resumeFileInput" name="resume_file" accept=".pdf,.docx" style="display:none;">
+
+    <button type="submit" id="uploadSubmitBtn" class="btn btn-primary btn-block mt-24" disabled>
+      Analyze Resume
+    </button>
+  </form>
+
+  <div class="mt-24" style="font-size:0.85rem; color:var(--text-faint);">
+    <strong>What we check:</strong> ATS compatibility, overall quality, skills detected, missing keywords,
+    strengths &amp; weaknesses, grammar issues, suitable job roles, and concrete improvement tips —
+    all powered by Google Gemini AI.
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Analyzing your resume with Gemini AI…</div>
+  <div class="loading-sub">This usually takes 10–20 seconds. Please don't close this tab.</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}
